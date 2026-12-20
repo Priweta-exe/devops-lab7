@@ -1,0 +1,31 @@
+name: lab7-app
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: users
+      POSTGRES_USER: backend
+      POSTGRES_PASSWORD: local_demo_only
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U backend -d users"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  api:
+    image: ${APP_IMAGE:-lab7-local:check}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_ADDR: db
+      DB_NAME: users
+      DB_USER: backend
+      DB_PASSWORD: local_demo_only
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  data:

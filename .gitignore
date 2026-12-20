@@ -1,0 +1,9 @@
+/lab6/lab6/
+*.pdf
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+*.tar.gz
+*.bundle

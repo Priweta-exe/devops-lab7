@@ -1,0 +1,39 @@
+name: Full tests
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab6/backend
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: lab7
+          POSTGRES_PASSWORD: lab7_test
+          POSTGRES_DB: lab7_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U lab7 -d lab7_test"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install pdm
+          pdm install --prod
+          python -m pip --python .venv install -r requirements-test.txt
+      - name: Run pytest
+        run: .venv/bin/python -m pytest -v tests/
